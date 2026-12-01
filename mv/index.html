@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<!-- WK MV As-Built. Copyright (c) 2026 Eng. Wilbert KIRARA, Expert Surveyor in Electrical Power Lines. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WK MV As-Built</title>
+<meta name="author" content="Eng. Wilbert KIRARA — Expert Surveyor in Electrical Power Lines">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WK MV">
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+  /* WK MV As-Built — WK Connect design system (same as WK LV As-Built) */
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --ink:#0f172a;--ink2:#1e293b;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--card:#fff;
+    --accent:#0369a1;--accent2:#0ea5e9;--good:#059669;--fair:#d97706;--poor:#dc2626;--man:#2563eb;
+    --r:14px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:0 1px 3px rgba(15,23,42,.05);
+  }
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans)}
+  button{font:inherit;cursor:pointer}
+  .hidden{display:none!important}
+  /* header */
+  header{position:sticky;top:0;z-index:1200;background:var(--ink);color:#fff;padding-top:var(--safe-t);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+  .hrow{max-width:780px;margin:0 auto;padding:10px 14px 6px;display:flex;align-items:center;gap:10px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:0 0 auto}
+  .brand{font-weight:800;font-size:16px;letter-spacing:-.01em;line-height:1.1;min-width:0;white-space:nowrap;overflow:hidden}
+  .brand small{display:block;font-weight:500;font-size:11px;color:#94a3b8;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand small.by{color:#7dd3fc;letter-spacing:0}
+  img.au{width:16px;height:16px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:4px;border:1px solid #7dd3fc}
+  .hsp{margin-left:auto}
+  .agent{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:600;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .updbtn{background:#0369a1;border:1px solid #0ea5e9;color:#fff;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+  @media(max-width:520px){.updbtn span{display:none}.updbtn{padding:6px 9px}.agent{max-width:28vw;padding:6px 9px}.hrow{gap:7px}}
+  .gpsbar{max-width:780px;margin:0 auto;padding:0 14px 6px}
+  .gpschip{display:flex;align-items:center;gap:10px;border-radius:12px;padding:8px 12px;background:#1e293b;border:1px solid #334155}
+  .gpschip .dot{width:11px;height:11px;border-radius:50%;background:#64748b;flex:0 0 auto;box-shadow:0 0 0 4px rgba(100,116,139,.25)}
+  .gpschip.good .dot{background:#10b981;box-shadow:0 0 0 4px rgba(16,185,129,.25)}
+  .gpschip.fair .dot{background:#f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.25)}
+  .gpschip.poor .dot{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.25)}
+  .gpschip.wait .dot{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  .gpschip .big{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .gpschip .lbl{font-size:11.5px;color:#cbd5e1;line-height:1.25}
+  .gpschip .src{margin-left:auto;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:#334155;color:#e2e8f0;white-space:nowrap}
+  .gpschip .src.sat{background:#064e3b;color:#a7f3d0}.gpschip .src.net{background:#7c2d12;color:#fed7aa}
+  .progress{max-width:780px;margin:0 auto;padding:0 14px 4px;font:600 11px var(--mono);color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  nav{max-width:780px;margin:0 auto;display:flex;padding:0 6px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;color:#94a3b8;font-weight:700;font-size:12.5px;padding:9px 6px;white-space:nowrap}
+  nav button[aria-selected="true"]{color:#fff;border-color:var(--accent2)}
+  nav button b{display:inline-block;margin-left:3px;padding:0 5px;border-radius:99px;font-size:11px;background:#334155;color:#e2e8f0}
+  nav button[aria-selected="true"] b{background:var(--accent2);color:#fff}
+  /* layout */
+  .wrap{max-width:780px;margin:0 auto;padding:14px 14px calc(120px + var(--safe-b))}
+  h2{font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#334155;margin:18px 2px 8px;font-weight:800}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;padding:14px}
+  .card.flush{padding:0;overflow:hidden}
+  .ch{margin:0;padding:11px 14px;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:#334155;background:#f8fafc;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:800}
+  .ch .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:11.5px;letter-spacing:0}
+  .ch .req{margin-left:auto;font-size:10.5px;color:var(--poor);letter-spacing:0;text-transform:none;font-weight:700}
+  .ch .ok{margin-left:auto;font-size:10.5px;color:var(--good);letter-spacing:0;text-transform:none;font-weight:700}
+  .pad{padding:14px}
+  label,.lab{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:0 0 4px}
+  label em,.lab em{font-style:normal;font-weight:500;color:#94a3b8}
+  input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(14,165,233,.18)}
+  input.big{font-size:24px;font-weight:800;letter-spacing:.02em;font-family:var(--mono)}
+  .field{margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:360px){.grid2{grid-template-columns:1fr}}
+  .note{font-size:13px;color:var(--muted);line-height:1.45}
+  .tip{font-size:12px;color:#475569;background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:8px 10px;margin-top:12px}
+  /* capture ring */
+  .cap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+  .ring{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,#94a3b8) calc(var(--p,0)*1%),#e2e8f0 0);position:relative}
+  .ring::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+  .ring div{position:relative;z-index:1;text-align:center;line-height:1.05}
+  .ring b{font-size:19px;font-variant-numeric:tabular-nums}
+  .ring small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+  .capinfo{font-size:13px;color:#334155;min-width:0}
+  .capinfo .st{font-weight:800;font-size:15px;margin-bottom:2px}
+  .capinfo .mono{font-family:var(--mono);font-size:13px}
+  .row2{display:flex;gap:10px;margin-top:12px}.row2 .act{flex:1}
+  /* map */
+  .mapbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);align-items:center}
+  .mapbar button{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:9px;padding:7px 10px;font-size:12.5px;font-weight:700}
+  .mapbar button[aria-pressed="true"]{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+  .netpill{margin-left:auto;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px}
+  .net-on{background:#dcfce7;color:#166534}.net-off{background:#fee2e2;color:#991b1b}
+  #map{width:100%;height:300px;background:#dfe6ee}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:8px 12px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px;border:1px solid rgba(0,0,0,.35)}
+  body.fsmap{overflow:hidden}
+  #mapcard.fs{position:fixed;inset:0;z-index:1500;margin:0;border-radius:0;border:0;display:flex;flex-direction:column;padding-top:var(--safe-t);background:#0f172a}
+  #mapcard.fs .mapbar{background:#0f172a;border:0;padding:8px}
+  #mapcard.fs .mapbar button{background:#1e293b;color:#e2e8f0;border-color:#334155}
+  #mapcard.fs #map{flex:1 1 auto;height:auto!important}
+  #mapcard.fs .legend{background:#0f172a;color:#cbd5e1;padding:6px 10px calc(6px + var(--safe-b))}
+  #mapcard.fs .mapnote{display:none}
+  .ptlbl{background:rgba(15,23,42,.82)!important;color:#fff!important;border:0!important;font:700 11px var(--sans)!important;padding:1px 5px!important;border-radius:5px!important;box-shadow:none!important}
+  .ptlbl::before{display:none!important}
+  .youdot{width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  /* structure picker */
+  .list{display:flex;flex-direction:column;gap:6px}
+  .item{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer}
+  .item.sel{border-color:var(--accent);background:#f0f9ff;box-shadow:0 0 0 1px var(--accent) inset}
+  .item .no{font:800 17px var(--mono);min-width:54px}
+  .item .mid{flex:1;min-width:0}
+  .item .mid div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .d{font-weight:800;text-align:right;min-width:60px;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:8px;background:#e2e8f0;color:#334155;margin-left:4px;letter-spacing:.02em;vertical-align:1px}
+  .badge.ok{background:#d1fae5;color:#065f46}.badge.T{background:#fee2e2;color:#991b1b}.badge.A{background:#fef3c7;color:#78350f}.badge.O{background:#cffafe;color:#155e75}.badge.p2{background:#e0e7ff;color:#3730a3}
+  #selbox{border:2px solid var(--accent);border-radius:12px;padding:10px 12px;background:#f0f9ff;margin-bottom:10px}
+  #selbox .big{font:800 22px var(--mono)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  /* form */
+  .formcard{border-top:4px solid var(--fc,var(--ink))}
+  .fsec{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#334155;margin:16px 0 10px}
+  .fsec::after{content:"";flex:1;height:1px;background:var(--line)}
+  .fsec:first-child{margin-top:2px}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:6px}
+  @media(min-width:520px){.cats{grid-template-columns:repeat(5,1fr)}}
+  .cat{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 4px;text-align:center;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow);min-height:74px}
+  .cat svg{width:26px;height:26px;stroke:var(--c);stroke-width:1.9;fill:none}
+  .cat b{font-size:12px;line-height:1.15}
+  .cat[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 16px -6px var(--c)}
+  .cat[aria-pressed="true"] svg{stroke:#fff}
+  .opts{display:flex;flex-wrap:wrap;gap:6px}
+  .opt{border:1.5px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:600;color:#334155;min-height:44px}
+  .opt[aria-pressed="true"]{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+  .opt.design{border-style:dashed;border-color:var(--accent);color:var(--accent);background:#f0f9ff}
+  .opts.seg{flex-wrap:nowrap;gap:0;border:1.5px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}
+  .opts.seg .opt{flex:1;border:0;border-radius:0;border-left:1.5px solid #cbd5e1;text-align:center;padding:10px 4px;min-width:0}
+  .opts.seg .opt:first-child{border-left:0}
+  .stepper{display:flex;align-items:center;border:1.5px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff}
+  .stepper button{border:0;background:#f1f5f9;width:44px;height:44px;font-size:22px;font-weight:700;color:#334155}
+  .stepper b{flex:1;text-align:center;font:800 18px var(--mono)}
+  .tgl{display:flex;align-items:center;gap:10px;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;background:#fff;font-weight:600;font-size:14px;width:100%;text-align:left;min-height:44px}
+  .tgl::before{content:"";width:20px;height:20px;border-radius:6px;border:2px solid #94a3b8;flex:0 0 auto}
+  .tgl[aria-pressed="true"]{border-color:var(--good);background:#ecfdf5}
+  .tgl[aria-pressed="true"]::before{background:var(--good) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10l3 3 7-7' stroke='white' stroke-width='2.6' fill='none'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--good)}
+  .tgls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .design-hint{font-size:12.5px;background:#f0f9ff;border:1px dashed #7dd3fc;border-radius:10px;padding:8px 10px;margin:0 0 10px;color:#075985}
+  .design-hint button{float:right;border:0;background:var(--accent);color:#fff;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;margin-left:8px}
+  .descbox{font:700 14px var(--mono);background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 12px;margin-top:6px;word-break:break-all}
+  .descbox small{display:block;font:600 11px var(--sans);color:#94a3b8;margin-bottom:2px}
+  /* photos */
+  .pkinds{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .pk{border:2px dashed #cbd5e1;border-radius:12px;background:#f8fafc;color:#334155;font-weight:700;font-size:13.5px;padding:11px 8px;text-align:center}
+  .pk.req{border-color:#fca5a5;background:#fef2f2}
+  .pk .c{display:inline-block;min-width:20px;padding:0 6px;border-radius:99px;background:#334155;color:#fff;font-size:11px;margin-left:4px}
+  .pk.has{border-style:solid;border-color:var(--good);background:#ecfdf5}
+  .pk.has .c{background:var(--good)}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .pgrid figure{margin:0;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#e2e8f0}
+  .pgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+  .pgrid figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(15,23,42,.75);color:#fff;font-size:10.5px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pgrid button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;width:26px;height:26px;background:rgba(220,38,38,.9);color:#fff;font-weight:800}
+  /* buttons */
+  button.act{width:100%;padding:13px 14px;border:0;border-radius:11px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  button.act.dark{background:var(--ink2)}
+  button.act.warn{background:var(--fair)}
+  button.act.ghost{background:#fff;color:#334155;border:1.5px solid #cbd5e1}
+  button.act.danger{background:#fff;color:var(--poor);border:1.5px solid #fecaca}
+  button.act:disabled{opacity:.55}
+  .exgrid{display:grid;gap:10px}
+  .exbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--ink)}
+  .exbtn b{display:block;font-size:15px}.exbtn small{display:block;font-size:12px;color:var(--muted);margin-top:1px}
+  .exbtn .ex-ic{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;font:800 11px var(--mono);color:#fff}
+  .exbtn.main{background:var(--accent);border-color:var(--accent);color:#fff}.exbtn.main small{color:#e0f2fe}
+  /* records & checks */
+  .rec{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c,var(--muted));border-radius:12px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow);display:flex;gap:10px}
+  .rec .body{flex:1;min-width:0}
+  .rec .id{font:800 16px var(--mono)}.rec .tag{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .rec .meta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:4px;word-break:break-all}
+  .rec .thumb{width:76px;height:100px;object-fit:cover;border-radius:8px;background:#e2e8f0;flex:0 0 auto}
+  .rec .tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .rec .tools button{border:0;background:#f1f5f9;border-radius:8px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#334155}
+  .rec .tools button.del{color:var(--poor);background:#fef2f2}
+  .flag{border-radius:10px;padding:9px 11px;font-size:12.5px;margin-bottom:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+  .flag.warnlvl{background:#fffbeb;border-color:#fde68a;color:#78350f}
+  .flag.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+  .qachip{display:inline-block;margin:0 6px 6px 0;padding:7px 11px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:600 13px var(--sans);color:var(--ink)}
+  .qachip.fix{border-color:#fecaca;background:#fef2f2}.qachip.chk{border-color:#fde68a;background:#fffbeb}
+  .qagrp{margin:12px 0 0}.qagrp h3{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .qadot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .lrow{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .lrow:last-child{border-bottom:0}
+  .lrow .t{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+  .lrow .t span{font:700 13px var(--mono);color:var(--muted);white-space:nowrap}
+  .bar{height:7px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:6px}.bar>div{height:100%;background:var(--good)}
+  .cnt{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}.cnt b{font-size:17px}
+  .about{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#0f172a,#1e3a5f);color:#fff;border-radius:12px;padding:14px}
+  .about b{display:block;font-size:15px}.about span{font-size:12.5px;color:#cbd5e1}
+  img.aubig{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #7dd3fc;flex:0 0 auto}
+  .credit{max-width:780px;margin:0 auto;padding:4px 14px calc(120px + var(--safe-b));text-align:center;font-size:11.5px;color:var(--muted)}
+  .credit img.au{width:20px;height:20px;vertical-align:-6px;border-color:#0ea5e9}
+  /* save bar, toast, modal */
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:1100;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 14px calc(10px + var(--safe-b))}
+  .savebar .in{max-width:780px;margin:0 auto;display:flex;gap:8px;align-items:center}
+  .savebar .st{font:700 11px var(--mono);flex:0 0 96px;line-height:1.3}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + var(--safe-b));background:#1e293b;color:#fff;padding:10px 16px;border-radius:99px;font-size:13.5px;font-weight:600;z-index:2100;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+  .toast.on{opacity:1}
+  .modal{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.6);display:grid;place-items:center;padding:20px}
+  .modal .box{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
+  .modal h3{margin:0 0 6px;font-size:18px}.modal p{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+  .guide li{margin-bottom:6px}
+  table.mini{width:100%;border-collapse:collapse;font-size:13px}
+  table.mini td,table.mini th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  table.mini td.n{text-align:right;font-family:var(--mono)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  .catlist{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px;background:#f8fafc}
+  .catlist .opt{text-align:left;font-family:var(--mono);font-size:14px}
+  .lnrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .lnrow:last-child{border-bottom:0}
+  .lnrow .nm{flex:1;min-width:0}
+  .lnrow .nm b{display:block}
+  .lnrow button{border:0;background:#f1f5f9;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:700;color:#334155}
+  .lnrow.cur{background:#f0f9ff;border-radius:10px;padding:10px 8px}
+</style>
+</head>
+<body>
+
+<!-- ================= surveyor & project gate ================= -->
+<div id="gate" class="modal hidden">
+  <div class="box">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+      <img src="icon-192.png" alt="" style="width:48px;height:48px;border-radius:12px">
+      <div><div style="font-weight:800;font-size:20px;line-height:1.1">WK MV As-Built</div><div style="font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em">MEDIUM VOLTAGE LINE AS-BUILT</div></div>
+    </div>
+    <h3>Surveyor &amp; project</h3>
+    <p>Your name is recorded on every structure, on the photos and in the reports.</p>
+    <div class="field"><label for="g_name">Surveyor full name</label><input id="g_name" placeholder="First and last name" autocapitalize="words"></div>
+    <div class="field"><label for="g_tel">Phone <em>optional</em></label><input id="g_tel" inputmode="tel" placeholder="07XXXXXXXX"></div>
+    <div class="field"><label for="g_proj">Project</label><input id="g_proj" placeholder="e.g. Ngoma MV line as-built"></div>
+    <div class="field"><label for="g_dist">District / area</label><input id="g_dist" placeholder="e.g. Ngoma"></div>
+    <button class="act" id="g_ok">Continue</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:11.5px;color:var(--muted);margin-top:14px;text-align:left"><img src="author.png" alt="" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #0ea5e9;flex:0 0 auto"><div>WK MV As-Built — created by <b>Eng. Wilbert KIRARA</b>,<br>Expert Surveyor in Electrical Power Lines</div></div>
+  </div>
+</div>
+
+<!-- ================= line editor ================= -->
+<div id="lineModal" class="modal hidden">
+  <div class="box">
+    <h3 id="lm_title">New line</h3>
+    <p>A line is one MV line or branch you survey, usually “MV line to transformer …”.</p>
+    <div class="field"><label for="lm_name">Line name</label><input id="lm_name" placeholder="e.g. MV Line to TRF Gisoko"></div>
+    <div class="grid2">
+      <div class="field"><label for="lm_prefix">Structure number prefix <em>optional</em></label><input id="lm_prefix" placeholder="e.g. GSK-" autocapitalize="characters"></div>
+      <div class="field"><label for="lm_v">Voltage</label><select id="lm_v"><option value="30">30 kV</option><option value="15">15 kV</option><option value="6.6">6.6 kV</option><option value="11">11 kV</option><option value="33">33 kV</option></select></div>
+    </div>
+    <div class="field"><label for="lm_cond">Main conductor</label><select id="lm_cond"></select></div>
+    <div class="btn-row"><button class="act ghost" id="lm_cancel">Cancel</button><button class="act" id="lm_ok">Save line</button></div>
+    <button class="act danger hidden" id="lm_del" style="margin-top:8px">Delete this line (no structures in it)</button>
+  </div>
+</div>
+
+<header>
+  <div class="hrow">
+    <img class="logo" src="logo-mark.png" alt="">
+    <div class="brand">WK MV As-Built<small id="zonelbl">MV LINE AS-BUILT</small><small class="by"><img class="au" src="author.png" alt="">Eng. Wilbert KIRARA</small></div>
+    <span class="hsp"></span>
+    <button type="button" id="btn_update" class="updbtn" title="Get the newest version of the app">⟳<span> Update</span></button>
+    <button class="agent" id="agentpill">👤 —</button>
+  </div>
+  <div class="gpsbar">
+    <div class="gpschip wait" id="gpsChip"><span class="dot"></span><span class="big" id="gpsBig">—</span><span class="lbl" id="gpsLbl">Starting GPS…</span><span class="src" id="gpsSrc">GPS</span></div>
+  </div>
+  <div class="progress" id="progress"></div>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-tab="capture">Capture</button>
+    <button role="tab" aria-selected="false" data-tab="list">Records<b id="n_all">0</b></button>
+    <button role="tab" aria-selected="false" data-tab="project">Project</button>
+    <button role="tab" aria-selected="false" data-tab="check">Check<b id="n_chk">0</b></button>
+    <button role="tab" aria-selected="false" data-tab="send">Export<b id="n_send">0</b></button>
+    <button role="tab" aria-selected="false" data-tab="guide">Guide</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div id="storagewarn" class="flag bad" style="display:none"><b>This phone is not saving to disk.</b> Export your package now and tell the supervisor.</div>
+
+  <!-- ================= CAPTURE ================= -->
+  <section id="tab-capture">
+    <div class="card flush" id="mapcard">
+      <div class="mapbar">
+        <button id="mapMe" aria-pressed="false">◎ Me</button>
+        <button id="mapFit">↔ Line</button>
+        <button id="mapFs">⛶ Full screen</button>
+        <button id="mapSave">⬇ Save this view offline</button>
+        <span class="netpill" id="netPill">…</span>
+      </div>
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+      <div class="pad mapnote" style="padding-top:0"><p class="note" id="mapnote" style="margin:0">Tap a recorded structure to edit it or to use it as the back structure. Before going to the field, open the map on the work area with Wi-Fi and use “Save this view offline”.</p></div>
+    </div>
+
+    <div class="card flush">
+      <div class="ch"><span class="n">1</span> Line &amp; structure <span class="req" id="selreq">required</span></div>
+      <div class="pad">
+        <div class="field"><label for="lineSel">Line</label>
+          <div style="display:flex;gap:6px"><select id="lineSel" style="flex:1;min-width:0"></select><button class="act ghost" id="btnNewLine" style="width:auto;padding:0 14px">＋ New</button></div></div>
+        <div class="grid2">
+          <div class="field"><label for="f_no">Structure number</label><input id="f_no" class="big" autocomplete="off" autocapitalize="characters"></div>
+          <div class="field"><label for="f_paint">Number painted on pole <em>if any</em></label><input id="f_paint" class="big" autocomplete="off" autocapitalize="characters" placeholder="—"></div>
+        </div>
+        <div class="field"><label for="f_from">Back structure <em>— the structure this span comes from (builds the span)</em></label><select id="f_from"></select></div>
+        <div id="spaninfo" class="note"></div>
+      </div>
+    </div>
+
+    <div class="card flush">
+      <div class="ch"><span class="n">2</span> Position — TM Rwanda <span class="req" id="posreq">required</span></div>
+      <div class="pad">
+        <div class="field"><label for="f_dgps">DGPS point ID <em>as stored on the receiver</em></label><input id="f_dgps" class="big" autocomplete="off" autocapitalize="characters" placeholder="e.g. P125"></div>
+        <div class="cap">
+          <div class="ring" id="ring"><div><b id="ringVal">—</b><small id="ringSub">not captured</small></div></div>
+          <div class="capinfo">
+            <div class="st" id="capState">No position yet</div>
+            <div class="mono" id="capXY">E —  ·  N —</div>
+            <div id="capMeta" style="font-size:12px;color:var(--muted);margin-top:2px"></div>
+          </div>
+        </div>
+        <div class="row2">
+          <button class="act" id="capBtn">🛰 Capture position</button>
+          <button class="act warn hidden" id="useBtn" style="flex:0 0 auto;width:auto">Use now</button>
+        </div>
+        <div id="capwarn"></div>
+        <div class="tip">The DGPS gives the final coordinates; the phone position checks them, builds the spans and places the photos. Stand at the foot of the pole and hold the phone still: the app averages satellite fixes (stops at ±3 m, or 60 s) and ignores network positions.</div>
+      </div>
+    </div>
+
+    <div class="card formcard flush" id="formcard">
+      <div class="ch"><span class="n">3</span> As-built details <span class="req" id="formreq"></span></div>
+      <div class="pad">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink);font-weight:600;margin-bottom:10px">
+          <input type="checkbox" id="repeatchk" checked style="width:20px;height:20px;flex:0 0 auto"> Repeat support, cross-arm, foundation and conductor from the last structure
+        </label>
+        <div id="form"></div>
+      </div>
+    </div>
+
+    <div class="card flush">
+      <div class="ch"><span class="n">4</span> Photos <span class="req" id="phreq">general view required</span></div>
+      <div class="pad">
+        <div class="pkinds" id="pkinds"></div>
+        <div class="pgrid" id="pgrid"></div>
+        <input type="file" id="photoIn" accept="image/*" capture="environment" class="hidden">
+        <p class="note" style="margin:10px 0 0">Each photo is stamped with the line, the structure, the DGPS point ID, the coordinates, the date and your name when you export.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECORDS ================= -->
+  <section id="tab-list" hidden>
+    <div class="card">
+      <div class="grid2">
+        <div class="field" style="margin:0;grid-column:1/-1"><label for="r_line">Line</label><select id="r_line"></select></div>
+        <div class="field" style="margin:0;grid-column:1/-1"><label for="r_search">Search</label><input id="r_search" placeholder="Structure, DGPS ID, support, remark"></div>
+      </div>
+    </div>
+    <div id="reclist"></div>
+  </section>
+
+  <!-- ================= PROJECT ================= -->
+  <section id="tab-project" hidden>
+    <div class="card flush">
+      <div class="ch">Project</div>
+      <div class="pad">
+        <div class="field"><label for="p_name">Project</label><input id="p_name"></div>
+        <div class="grid2">
+          <div class="field"><label for="p_dist">District / area</label><input id="p_dist"></div>
+          <div class="field"><label for="p_client">Client <em>optional</em></label><input id="p_client"></div>
+        </div>
+        <div class="field"><label for="p_contr">Contractor <em>optional</em></label><input id="p_contr"></div>
+      </div>
+    </div>
+    <div class="card flush">
+      <div class="ch">Lines <button class="act" id="btnNewLine2" style="margin-left:auto;width:auto;padding:6px 12px;font-size:12.5px">＋ New line</button></div>
+      <div class="pad" id="linesList"></div>
+    </div>
+    <div class="card flush">
+      <div class="ch">Support descriptions <em style="text-transform:none;letter-spacing:0;font-weight:600;color:var(--muted)">(as in the BOQ / design file)</em></div>
+      <div class="pad">
+        <p class="note" style="margin:0 0 8px">One description per line, exactly as written in the BOQ or the design file of this project. The surveyor picks from this list; the app reads material, height, class and number of poles from it (e.g. <b>S190_2p_Strain_12</b> = wooden S190, 2 poles, 12 m).</p>
+        <textarea id="p_catalog" rows="10" style="font-family:var(--mono);font-size:14px"></textarea>
+        <div class="btn-row" style="margin-top:8px"><button class="act ghost" id="btnCatImport">⤒ Import list (CSV / TXT)</button><button class="act ghost" id="btnCatReset">Default list</button></div>
+        <input type="file" id="catIn" accept=".csv,.txt,text/csv,text/plain" class="hidden">
+        <div id="catinfo" class="note" style="margin-top:6px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHECK ================= -->
+  <section id="tab-check" hidden>
+    <div class="card flush"><div class="ch">✔ Check before sending</div><div class="pad" id="qacard"></div></div>
+  </section>
+
+  <!-- ================= EXPORT ================= -->
+  <section id="tab-send" hidden>
+    <div class="card" id="counts"></div>
+    <div class="card flush">
+      <div class="ch">Export</div>
+      <div class="pad exgrid">
+        <div class="field" style="margin:0"><label for="exScope">What to export</label>
+          <select id="exScope"><option value="new">Not yet exported</option><option value="all">Everything on this phone</option><option value="line">Only the current line</option></select></div>
+        <button class="exbtn main" id="ex_pkg"><span class="ex-ic" style="background:rgba(255,255,255,.18)">ZIP</span><span><b>Complete package</b><small>Staking CSV (spans, stations, quantities) + stamped photos + Google Earth + backup</small></span></button>
+        <button class="exbtn" id="ex_send"><span class="ex-ic" style="background:#0f172a">SEND</span><span><b>Send file for the supervisor</b><small>Small file with all structures, no photos (.wkmv.json) — WhatsApp it every evening</small></span></button>
+        <button class="exbtn" id="ex_kmz"><span class="ex-ic" style="background:#0369a1">KMZ</span><span><b>Google Earth</b><small>Structures, spans and stamped photos in one KMZ</small></span></button>
+        <button class="exbtn" id="ex_csv"><span class="ex-ic" style="background:#d97706">CSV</span><span><b>Staking CSV only</b><small>One row per structure in line order</small></span></button>
+        <p class="note" id="exstat" style="margin:0"></p>
+      </div>
+    </div>
+    <div class="card flush">
+      <div class="ch">🛟 Backup &amp; restore</div>
+      <div class="pad exgrid">
+        <div class="note">Structures and photos are stored <b>on this phone</b>. The complete package (or the send file, without photos) restores them on any phone.</div>
+        <button class="act ghost" id="btnRestore">⤒ Restore from package (ZIP) or send file</button>
+        <input type="file" id="restoreIn" accept=".zip,.json,application/zip,application/json" class="hidden">
+        <div id="storageInfo" class="note"></div>
+        <button class="act ghost" id="btnClearTiles">Clear offline map tiles</button>
+        <button class="act danger" id="btnErase">Erase all my data (only after the supervisor confirms)</button>
+      </div>
+    </div>
+    <div class="card flush">
+      <div class="ch">⚙ App</div>
+      <div class="pad exgrid">
+        <button class="act ghost hidden" id="installBtn">⤓ Install on this phone</button>
+        <div class="about"><img class="aubig" src="author.png" alt=""><div><b>Eng. Wilbert KIRARA</b><span>Expert Surveyor in Electrical Power Lines<br>Creator of WK LV As-Built and WK MV As-Built</span></div></div>
+        <div class="note" id="appver"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GUIDE ================= -->
+  <section id="tab-guide" hidden>
+    <div class="card guide">
+      <h2 style="margin-top:0">Before the field</h2>
+      <ol class="note" style="padding-left:18px;margin:0">
+        <li><b>Project</b> tab: project name, district, and the <b>support descriptions</b> of the BOQ / design file (one per line, or import a CSV).</li>
+        <li>Create the <b>lines</b> (＋ New line): one per MV line or branch, with its voltage and conductor.</li>
+        <li>With Wi-Fi, open the map on the work area and tap <b>Save this view offline</b> (zoom in a little for more detail).</li>
+      </ol>
+    </div>
+    <div class="card guide">
+      <h2 style="margin-top:0">One structure</h2>
+      <ol class="note" style="padding-left:18px;margin:0">
+        <li><b>DGPS first.</b> Store the point on the receiver at the centre of the pole (H-pole: centre between the poles). Note its point ID.</li>
+        <li><b>Line and structure number</b> (proposed automatically). <b>Back structure</b> = the structure the span comes from; the app proposes the last one of the line. At a T-off, the first structure of the branch takes the T-off structure (possibly on another line) as back structure.</li>
+        <li>Type the <b>DGPS point ID</b> exactly as on the receiver (it goes up by one by itself), then <b>Capture position</b> with the phone at the foot of the pole.</li>
+        <li><b>As-built details</b>: category, support description (from the BOQ list), check material / height / class / number of poles, assembly, cross-arm and insulators, equipment, stays, earthing, foundation, conductor, observations.</li>
+        <li><b>Photos</b>: at least the general view (whole pole). Add top / cross-arm, stays, earthing, equipment and the transformer nameplate where they exist. <b>Save</b>.</li>
+        <li>Every evening: <b>Check</b> (fix the red items), then <b>Export → Send file</b> on WhatsApp, and the <b>Complete package</b> with Wi-Fi.</li>
+      </ol>
+    </div>
+    <div class="card guide">
+      <h2 style="margin-top:0">Assemblies (REG Reticulation Standards v7)</h2>
+      <table class="mini">
+        <tr><th>Category</th><th>Assembly</th></tr>
+        <tr><td>Intermediate</td><td>Suspension 10 kN</td></tr>
+        <tr><td>Small angle 1°–9°</td><td>1°–9° deviation 10 kN</td></tr>
+        <tr><td>In-line strain</td><td>In-line strain 70 kN</td></tr>
+        <tr><td>Angle 10°–60°</td><td>10°–60° deviation 70 kN</td></tr>
+        <tr><td>Angle 60°–90°</td><td>60°–90° deviation 70 kN</td></tr>
+        <tr><td>Terminal / Transformer</td><td>Terminal strain 70 kN</td></tr>
+        <tr><td>T-off / Tap</td><td>T-off strain-strain 70 kN</td></tr>
+      </table>
+    </div>
+    <div class="card guide">
+      <h2 style="margin-top:0">Accuracy</h2>
+      <p class="note" style="margin:0">Green ≤ 5 m, orange ≤ 10 m, red above. Network positions (📶 NET) are never used. Coordinates: ITRF2005 / TM Rwanda (CM 30°E, k0 0.9999, FE 500 000, FN 5 000 000).</p>
+    </div>
+  </section>
+</div>
+<div class="credit">WK MV As-Built · created by <img class="au" src="author.png" alt=""><b>Eng. Wilbert KIRARA</b> · Expert Surveyor in Electrical Power Lines</div>
+
+<div class="savebar"><div class="in"><div class="st" id="savestate" style="color:var(--good)">✓ saved on phone</div><button class="act ghost hidden" id="btn_cancel" style="flex:0 0 auto;width:auto;padding:13px 12px">Cancel edit</button><button class="act" id="btn_save">💾 Save structure</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
